@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Page - Libya</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: #f5f7fa;
+            border-radius: 20px;
+            box-shadow: 20px 20px 40px #d1d9e6, -20px -20px 40px #ffffff;
+            overflow: hidden;
+            position: relative;
+            animation: containerEntrance 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        @keyframes containerEntrance {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .progress {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px;
+            background: #f5f7fa;
+            border-bottom: 1px solid #e0e6ed;
+        }
+
+        .step {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #e0e6ed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #666;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .step.active {
+            background: #4a90e2;
+            color: white;
+            box-shadow: inset 5px 5px 10px #3a7bd5, inset -5px -5px 10px #5ba3f5;
+        }
+
+        .step.completed {
+            background: #28a745;
+            color: white;
+            box-shadow: inset 5px 5px 10px #1e7e34, inset -5px -5px 10px #34d058;
+        }
+
+        .steps {
+            padding: 30px;
+            position: relative;
+        }
+
+        .step-content {
+            display: none;
+            animation: slideIn 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: #f5f7fa;
+            box-shadow: inset 5px 5px 10px #d1d9e6, inset -5px -5px 10px #ffffff;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            box-shadow: inset 8px 8px 16px #c3cfe2, inset -8px -8px 16px #ffffff;
+        }
+
+        .error {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 5px;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            background: #f5f7fa;
+            box-shadow: 5px 5px 10px #d1d9e6, -5px -5px 10px #ffffff;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:hover {
+            box-shadow: 7px 7px 14px #c3cfe2, -7px -7px 14px #ffffff;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            box-shadow: inset 5px 5px 10px #d1d9e6, inset -5px -5px 10px #ffffff;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            transform: scale(0);
+            animation: ripple 0.6s linear;
+        }
+
+        @keyframes ripple {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        .summary {
+            background: #f5f7fa;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: inset 5px 5px 10px #d1d9e6, inset -5px -5px 10px #ffffff;
+            margin-bottom: 20px;
+        }
+
+        .summary p {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #4a90e2;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+            }
+            .steps {
+                padding: 20px;
+            }
+            .buttons {
+                flex-direction: column;
+            }
+            .buttons button {
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="progress">
+            <div class="step active" id="step1">1</div>
+            <div class="step" id="step2">2</div>
+            <div class="step" id="step3">3</div>
+        </div>
+        <div class="steps">
+            <!-- Step 1: Customer Information -->
+            <div class="step-content active" id="step1-content">
+                <h2>Customer Information</h2>
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" placeholder="Enter your full name">
+                    <div class="error" id="nameError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" placeholder="218xxxxxxxxx">
+                    <div class="error" id="phoneError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="city">City</label>
+                    <select id="city">
+                        <option value="">Select City</option>
+                        <option value="Tripoli">Tripoli</option>
+                        <option value="Benghazi">Benghazi</option>
+                        <option value="Misrata">Misrata</option>
+                        <option value="Sabha">Sabha</option>
+                        <option value="Zawiya">Zawiya</option>
+                        <option value="Zliten">Zliten</option>
+                        <option value="Tobruk">Tobruk</option>
+                        <option value="Ajdabiya">Ajdabiya</option>
+                        <option value="Sirte">Sirte</option>
+                    </select>
+                    <div class="error" id="cityError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="address">Full Address</label>
+                    <textarea id="address" rows="3" placeholder="Enter your full address"></textarea>
+                    <div class="error" id="addressError"></div>
+                </div>
+                <div class="buttons">
+                    <button id="next1" disabled>Next</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Product Selection -->
+            <div class="step-content" id="step2-content">
+                <h2>Product Selection</h2>
+                <div class="form-group">
+                    <label for="product">Product</label>
+                    <select id="product">
+                        <option value="">Select Product</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="quantity">Quantity</label>
+                    <input type="number" id="quantity" min="1" value="1">
+                </div>
+                <div class="form-group">
+                    <label for="notes">Notes (Optional)</label>
+                    <textarea id="notes" rows="2" placeholder="Any special requests"></textarea>
+                </div>
+                <div class="summary">
+                    <p>Unit Price: <span id="unitPrice">0</span> LYD</p>
+                    <p>Total Price: <span id="totalPrice">0</span> LYD</p>
+                </div>
+                <div class="buttons">
+                    <button id="back2">Back</button>
+                    <button id="next2">Next</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Order Confirmation -->
+            <div class="step-content" id="step3-content">
+                <h2>Order Confirmation</h2>
+                <div class="summary">
+                    <p><strong>Name:</strong> <span id="summaryName"></span></p>
+                    <p><strong>Phone:</strong> <span id="summaryPhone"></span></p>
+                    <p><strong>City:</strong> <span id="summaryCity"></span></p>
+                    <p><strong>Address:</strong> <span id="summaryAddress"></span></p>
+                    <p><strong>Product:</strong> <span id="summaryProduct"></span></p>
+                    <p><strong>Unit Price:</strong> <span id="summaryUnitPrice"></span> LYD</p>
+                    <p><strong>Quantity:</strong> <span id="summaryQuantity"></span></p>
+                    <p><strong>Total Price:</strong> <span id="summaryTotalPrice"></span> LYD</p>
+                    <p><strong>Notes:</strong> <span id="summaryNotes"></span></p>
+                </div>
+                <div class="buttons">
+                    <button id="back3">Back</button>
+                    <button id="confirmOrder">Confirm Order</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+    </div>
+
+    <script>
+        // Editable products array
+        const products = [
+            {
+                name: "قطاعة ماندولين آمنة لتقطيع الخضروات",
+                price: 198
+            },
+            {
+                name: "سجادة تعليم الصلاة التفاعلية للأطفال",
+                price: 219
+            },
+            {
+                name: "خلاط فواكه محمول",
+                price: 195
+            }
+        ];
+
+        // DOM elements
+        const steps = document.querySelectorAll('.step');
+        const stepContents = document.querySelectorAll('.step-content');
+        const next1 = document.getElementById('next1');
+        const back2 = document.getElementById('back2');
+        const next2 = document.getElementById('next2');
+        const back3 = document.getElementById('back3');
+        const confirmOrder = document.getElementById('confirmOrder');
+        const loading = document.getElementById('loading');
+
+        // Form elements
+        const fullName = document.getElementById('fullName');
+        const phone = document.getElementById('phone');
+        const city = document.getElementById('city');
+        const address = document.getElementById('address');
+        const productSelect = document.getElementById('product');
+        const quantity = document.getElementById('quantity');
+        const notes = document.getElementById('notes');
+
+        // Summary elements
+        const summaryName = document.getElementById('summaryName');
+        const summaryPhone = document.getElementById('summaryPhone');
+        const summaryCity = document.getElementById('summaryCity');
+        const summaryAddress = document.getElementById('summaryAddress');
+        const summaryProduct = document.getElementById('summaryProduct');
+        const summaryUnitPrice = document.getElementById('summaryUnitPrice');
+        const summaryQuantity = document.getElementById('summaryQuantity');
+        const summaryTotalPrice = document.getElementById('summaryTotalPrice');
+        const summaryNotes = document.getElementById('summaryNotes');
+
+        // Error elements
+        const nameError = document.getElementById('nameError');
+        const phoneError = document.getElementById('phoneError');
+        const cityError = document.getElementById('cityError');
+        const addressError = document.getElementById('addressError');
+
+        let currentStep = 1;
+        let selectedProduct = null;
+
+        // Initialize
+        function init() {
+            loadProducts();
+            updateUI();
+            addEventListeners();
+        }
+
+        // Load products into dropdown
+        function loadProducts() {
+            products.forEach(product => {
+                const option = document.createElement('option');
+                option.value = product.name;
+                option.textContent = `${product.name} - ${product.price} LYD`;
+                productSelect.appendChild(option);
+            });
+        }
+
+        // Add event listeners
+        function addEventListeners() {
+            // Step 1 validation
+            [fullName, phone, city, address].forEach(field => {
+                field.addEventListener('input', validateStep1);
+            });
+
+            // Product and quantity change
+            productSelect.addEventListener('change', updateProductInfo);
+            quantity.addEventListener('input', updateTotalPrice);
+
+            // Navigation
+            next1.addEventListener('click', () => navigateToStep(2));
+            back2.addEventListener('click', () => navigateToStep(1));
+            next2.addEventListener('click', () => navigateToStep(3));
+            back3.addEventListener('click', () => navigateToStep(2));
+
+            // Confirm order
+            confirmOrder.addEventListener('click', submitOrder);
+
+            // Button ripple effect
+            document.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', createRipple);
+            });
+        }
+
+        // Validate Step 1
+        function validateStep1() {
+            let isValid = true;
+
+            // Name validation
+            if (fullName.value.trim().length < 2) {
+                nameError.textContent = 'Full name must be at least 2 characters';
+                isValid = false;
+            } else {
+                nameError.textContent = '';
+            }
+
+            // Phone validation (Libya format)
+            const phoneRegex = /^218[0-9]{8,9}$/;
+            if (!phoneRegex.test(phone.value.replace(/\s/g, ''))) {
+                phoneError.textContent = 'Please enter a valid Libya phone number (218xxxxxxxxx)';
+                isValid = false;
+            } else {
+                phoneError.textContent = '';
+            }
+
+            // City validation
+            if (!city.value) {
+                cityError.textContent = 'Please select a city';
+                isValid = false;
+            } else {
+                cityError.textContent = '';
+            }
+
+            // Address validation
+            if (address.value.trim().length < 10) {
+                addressError.textContent = 'Address must be at least 10 characters';
+                isValid = false;
+            } else {
+                addressError.textContent = '';
+            }
+
+            next1.disabled = !isValid;
+        }
+
+        // Update product info
+        function updateProductInfo() {
+            selectedProduct = products.find(p => p.name === productSelect.value);
+            if (selectedProduct) {
+                document.getElementById('unitPrice').textContent = selectedProduct.price;
+                updateTotalPrice();
+            }
+        }
+
+        // Update total price
+        function updateTotalPrice() {
+            if (selectedProduct) {
+                const qty = parseInt(quantity.value) || 1;
+                const total = selectedProduct.price * qty;
+                document.getElementById('totalPrice').textContent = total;
+            }
+        }
+
+        // Navigate to step
+        function navigateToStep(step) {
+            // Update step indicators
+            steps.forEach((s, index) => {
+                s.classList.remove('active', 'completed');
+                if (index + 1 < step) {
+                    s.classList.add('completed');
+                } else if (index + 1 === step) {
+                    s.classList.add('active');
+                }
+            });
+
+            // Hide all step contents
+            stepContents.forEach(content => content.classList.remove('active'));
+
+            // Show current step content
+            document.getElementById(`step${step}-content`).classList.add('active');
+
+            currentStep = step;
+
+            if (step === 3) {
+                updateSummary();
+            }
+        }
+
+        // Update summary
+        function updateSummary() {
+            summaryName.textContent = fullName.value;
+            summaryPhone.textContent = phone.value;
+            summaryCity.textContent = city.value;
+            summaryAddress.textContent = address.value;
+            summaryProduct.textContent = productSelect.value;
+            summaryUnitPrice.textContent = selectedProduct.price;
+            summaryQuantity.textContent = quantity.value;
+            summaryTotalPrice.textContent = document.getElementById('totalPrice').textContent;
+            summaryNotes.textContent = notes.value || 'None';
+        }
+
+        // Submit order
+        function submitOrder() {
+            loading.style.display = 'flex';
+
+            // Generate WhatsApp message
+            const message = `New Order 🇱🇾
+Name: ${fullName.value}
+Phone: ${phone.value}
+City: ${city.value}
+Address: ${address.value}
+Product: ${productSelect.value}
+Unit Price: ${selectedProduct.price} LYD
+Quantity: ${quantity.value}
+Total Price: ${document.getElementById('totalPrice').textContent} LYD
+Notes: ${notes.value || 'None'}`;
+
+            // Encode message for URL
+            const encodedMessage = encodeURIComponent(message);
+
+            // WhatsApp link
+            const whatsappUrl = `https://wa.me/212615308697?text=${encodedMessage}`;
+
+            // Redirect after a short delay for loading effect
+            setTimeout(() => {
+                window.location.href = whatsappUrl;
+            }, 2000);
+        }
+
+        // Create ripple effect
+        function createRipple(event) {
+            const button = event.currentTarget;
+            const circle = document.createElement('span');
+            const diameter = Math.max(button.clientWidth, button.clientHeight);
+            const radius = diameter / 2;
+
+            circle.style.width = circle.style.height = `${diameter}px`;
+            circle.style.left = `${event.clientX - button.offsetLeft - radius}px`;
+            circle.style.top = `${event.clientY - button.offsetTop - radius}px`;
+            circle.classList.add('ripple');
+
+            const ripple = button.getElementsByClassName('ripple')[0];
+            if (ripple) {
+                ripple.remove();
+            }
+
+            button.appendChild(circle);
+        }
+
+        // Update UI on load
+        function updateUI() {
+            updateProductInfo();
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
